@@ -3,6 +3,7 @@ package com.example.myrecipeapp
 import android.graphics.Paint.Style
 import android.graphics.fonts.FontStyle
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
@@ -24,9 +25,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.rememberAsyncImagePainter
 
 @Composable
-fun RecipeScreen(modifier:Modifier = Modifier){
-    val recipeViewModel:MainViewModel = viewModel()
-    val viewstate by recipeViewModel.CategoriesState
+fun RecipeScreen(modifier:Modifier = Modifier,
+                 viewstate:MainViewModel.RecipeState,
+                 navigateToDetails:(Category)->Unit){
     Box(
         modifier=Modifier.fillMaxSize()
     ){
@@ -36,12 +37,12 @@ fun RecipeScreen(modifier:Modifier = Modifier){
             }
 
             viewstate.error != null ->{
-                Text("Error Occoured !")
+                Text("Error Occoured : ${viewstate.error}!")
             }
 
             else->{
                 //Display Categories
-                categorieScreen(viewstate.list)
+                categorieScreen(viewstate.list, navigateToDetails)
             }
 
         }
@@ -49,23 +50,28 @@ fun RecipeScreen(modifier:Modifier = Modifier){
 
 }
 
+
+
 @Composable
-fun categorieScreen(categories:List<Category>){
+fun categorieScreen(categories:List<Category>,navigateToDetails:(Category)->Unit){
     LazyVerticalGrid(GridCells.Fixed(2) , modifier = Modifier.fillMaxSize()){
         //call the items
         items(categories){
             Category->
-            CategoryItem(category = Category)
+            CategoryItem(category = Category, navigateToDetails)
         }
     }
 }
 
 @Composable
-fun CategoryItem(category:Category){
+fun CategoryItem(category:Category, navigateToDetails:(Category)->Unit){
     Column (
         modifier = Modifier
             .padding(8.dp)
-            .fillMaxSize(),
+            .fillMaxSize()
+            .clickable {
+                       navigateToDetails(category)
+            },
         horizontalAlignment = Alignment.CenterHorizontally
     ){
 
